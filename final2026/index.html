@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mölkky Mania FINAL 2026</title>
+<meta property="og:title" content="Mölkky Mania FINAL 2026">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://app.molkky.co.jp/final2026/">
+<meta property="og:image" content="https://app.molkky.co.jp/final2026/%E7%94%BB%E5%83%8F/logo_2026.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="画像/logo_2026.png">
+<meta name="description" content="全国各地のOPEN大会を制した優勝チームだけが集う、Mölkky Mania の年間王者決定戦。2027年3月14日（日）開催。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Marcellus&family=Rye&display=swap" rel="stylesheet">
+<style>
+/* ===== Notion の公開ページに似せた見た目 ===== */
+:root{
+  --text:#37352f;
+  --sub:rgba(55,53,47,.65);
+  --line:rgba(55,53,47,.16);
+  --callout:#f1f1ef;
+  --gold:#b39a5c;
+  --gold-dark:#8f7a45;
+  --card-shadow:rgba(15,15,15,.1) 0 0 0 1px, rgba(15,15,15,.1) 0 2px 4px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:#fff;color:var(--text);
+  font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.6;
+}
+a{color:inherit;text-decoration:underline;text-decoration-color:rgba(55,53,47,.4);text-underline-offset:2px}
+
+/* ----- 表紙（優勝写真のコラージュ＋中央ロゴ） ----- */
+.cover{
+  position:relative;width:100%;aspect-ratio:920/450;background:#fff;overflow:hidden;
+  display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;grid-template-rows:repeat(4,1fr);
+  container-type:inline-size;
+}
+.tile{position:relative;overflow:hidden;background:#ecebe8;border:1px solid #fff}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .cap{
+  position:absolute;left:0;right:0;bottom:0;padding:.5cqw .6cqw;
+  font-size:1.05cqw;line-height:1.25;color:#fff;font-weight:600;
+  background:linear-gradient(transparent,rgba(0,0,0,.55));
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.tile.empty{display:flex;align-items:center;justify-content:center;text-align:center;padding:.6cqw}
+.tile.empty span{font-size:1.15cqw;color:#a19f99;font-weight:600;line-height:1.3;word-break:break-all}
+.cover .fade{position:absolute;inset:0;background:rgba(255,255,255,.28);pointer-events:none}
+.emblem{
+  grid-column:3;grid-row:1 / span 4;position:relative;z-index:1;background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  color:var(--gold);text-align:center;padding:0 .8cqw;
+}
+.emblem .emblem-img{max-width:86%;max-height:90%;width:auto;height:auto;display:block}
+.emblem .yr{font-family:"Marcellus",serif;font-size:2.7cqw;line-height:1;letter-spacing:.05em}
+.emblem .lw{position:relative;width:82%;margin-top:.3cqw}
+.emblem .lw img{width:100%;display:block}
+.emblem .lw .mask{position:absolute;left:37%;top:0;width:26%;height:5.5%;background:#fff}
+.emblem .aj{font-family:"Rye",serif;font-size:2.9cqw;line-height:1.05;margin-top:.5cqw;letter-spacing:.02em}
+.emblem .rule{width:88%;height:.22cqw;background:var(--gold);margin:.55cqw 0 .45cqw}
+.emblem .mm{font-family:"Marcellus",serif;font-size:1.95cqw;line-height:1.15}
+.emblem .fn{font-family:"Marcellus",serif;font-size:3.3cqw;line-height:1.1;letter-spacing:.03em}
+.emblem .nth{font-family:"Abril Fatface",serif;font-style:italic;font-size:3.6cqw;line-height:1}
+.emblem .nth sup{font-size:.5em;vertical-align:.75em;margin-left:.05em}
+
+/* ----- 本文 ----- */
+.page{max-width:1100px;margin:0 auto;padding:0 96px 120px}
+.icon{width:112px;height:112px;margin-top:-56px;position:relative;z-index:2;background:#fff;border-radius:6px;padding:8px}
+.icon img{width:100%;height:100%;object-fit:contain;display:block}
+h1{font-size:40px;font-weight:700;line-height:1.2;margin:12px 0 20px;letter-spacing:-.01em}
+h2{font-size:1.5em;font-weight:600;line-height:1.3;margin:2em 0 .4em}
+h3{font-size:1.25em;font-weight:600;line-height:1.3;margin:1.4em 0 .3em}
+p{margin:.3em 0}
+hr{border:0;border-top:1px solid var(--line);margin:18px 0}
+.callout{display:flex;gap:10px;background:var(--callout);border-radius:4px;padding:16px 16px 16px 12px;margin:8px 0}
+.callout .ci{flex:0 0 24px;height:24px;margin-top:2px}
+.callout .ci img{width:24px;height:24px;object-fit:contain}
+.callout h2{margin:0 0 .35em}
+.callout .lines p{margin:.15em 0}
+ol.top{padding-left:1.6em;margin:.4em 0}
+ol.top > li{margin:.55em 0;padding-left:.2em}
+ol.top > li::marker{font-weight:400}
+ul{padding-left:1.5em;margin:.2em 0}
+ul li{margin:.2em 0}
+ul ul{list-style:circle}
+.note{color:var(--sub);font-size:.94em}
+.tag{display:inline-block;padding:0 6px;border-radius:3px;font-size:13px;line-height:20px;white-space:nowrap}
+.btn{
+  display:inline-block;margin:6px 8px 6px 0;padding:6px 14px;border-radius:4px;
+  border:1px solid var(--line);text-decoration:none;font-size:14px;font-weight:500;background:#fff;
+}
+.btn.primary{background:#2383e2;border-color:#2383e2;color:#fff}
+.champ img{width:100%;max-width:576px;display:block;border-radius:2px}
+
+/* ----- ギャラリー（Notion のギャラリービュー風） ----- */
+.dbtitle{display:flex;align-items:baseline;gap:10px;margin:2em 0 .2em}
+.dbtitle h2{margin:0}
+.dbtitle .count{color:var(--sub);font-size:14px}
+.gallery{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;
+  border-top:1px solid var(--line);padding-top:14px;
+}
+.card{border-radius:4px;box-shadow:var(--card-shadow);overflow:hidden;background:#fff}
+.card .cv{aspect-ratio:4/3;background:#f7f6f3;border-bottom:1px solid rgba(55,53,47,.09);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.card .cv img{width:100%;height:100%;object-fit:cover;display:block}
+.card .cv .ph{color:#b4b2ad;font-size:13px}
+.card .bd{padding:8px 10px 10px}
+.card .tt{font-size:14px;font-weight:600;line-height:1.4;margin-bottom:4px;word-break:break-word}
+.card .pr{font-size:12px;line-height:1.5;color:var(--text);margin:2px 0;word-break:break-word}
+.card .pr.sub{color:var(--sub)}
+.card.tbd .tt{color:var(--sub);font-weight:500}
+
+/* ----- トグル（Notion の「▶」で開く見出し） ----- */
+.toggle{margin:14px 0 6px}
+.toggle summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;
+  font-size:1.25em;font-weight:600;line-height:1.4;padding:3px 2px;border-radius:4px;
+}
+.toggle summary::-webkit-details-marker{display:none}
+.toggle summary:hover{background:rgba(55,53,47,.06)}
+.toggle .tri{width:0;height:0;border-left:7px solid var(--text);border-top:5px solid transparent;border-bottom:5px solid transparent;margin:0 6px 0 4px;transition:transform .15s}
+.toggle[open] .tri{transform:rotate(90deg)}
+.toggle summary .count{color:var(--sub);font-size:14px;font-weight:400;margin-left:8px}
+.tg-body{padding:4px 0 0 26px}
+.prev-btns{margin-top:10px}
+.prev-btns .btn{cursor:pointer;font-family:inherit;color:var(--text)}
+.prev-btns .btn:hover{background:rgba(55,53,47,.04)}
+.prev-btns .caret{display:inline-block;width:0;height:0;margin-left:8px;vertical-align:2px;border-top:5px solid var(--sub);border-left:4px solid transparent;border-right:4px solid transparent;transition:transform .15s}
+#prev-toggle[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.prev-body{margin-top:6px}
+.prev-body[hidden]{display:none}
+.prev-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
+.prev{
+  display:block;text-decoration:none;border-radius:4px;box-shadow:var(--card-shadow);
+  background:#fff;transition:background .1s;overflow:hidden;
+}
+.prev:hover{background:rgba(55,53,47,.03)}
+.prev .pv{aspect-ratio:4/3;background:#f7f6f3;border-bottom:1px solid rgba(55,53,47,.09);overflow:hidden}
+.prev .pv{display:flex;gap:2px}
+.prev .pv img{flex:1 1 0;min-width:0;width:100%;height:100%;object-fit:cover;display:block}
+.prev .pb{padding:8px 12px 10px}
+
+/* ----- 投擲成績ボタンとポップアップ ----- */
+.card .stat-btn{
+  margin-top:8px;width:100%;padding:5px 8px;border-radius:4px;cursor:pointer;
+  border:1px solid rgba(179,154,92,.55);background:#fbf7ec;color:#6b5a2c;font:inherit;font-size:12.5px;font-weight:600;
+}
+.card .stat-btn:hover{background:#f6eed8}
+.card a.stat-btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-top:6px;background:#fff}
+.card a.stat-btn:hover{background:#fbf7ec}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal[hidden]{display:none}
+.modal-bg{position:absolute;inset:0;background:rgba(15,15,15,.6)}
+.modal-box{
+  position:relative;background:#fff;border-radius:6px;width:100%;max-width:560px;max-height:calc(100vh - 32px);overflow:auto;
+  padding:22px 22px 20px;box-shadow:rgba(15,15,15,.2) 0 9px 24px;
+}
+.modal-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:24px;line-height:1;color:var(--sub);cursor:pointer;padding:4px 8px;border-radius:4px}
+.modal-x:hover{background:rgba(55,53,47,.08)}
+.m-sub{font-size:12px;color:var(--sub);padding-right:30px}
+.m-title{font-size:22px;font-weight:700;line-height:1.3;margin:2px 0 14px;padding-right:30px}
+.m-sec{font-size:13px;font-weight:600;color:var(--sub);margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.m-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.m-cell{background:#f7f6f3;border-radius:4px;padding:8px 10px}
+.m-cell .k{font-size:12px;color:var(--sub)}
+.m-cell .v{font-size:20px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.m-cell .v small{font-size:12px;font-weight:500;margin-left:2px}
+.m-cell .d{font-size:11.5px;color:var(--sub);line-height:1.4}
+.m-cell .rk{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;background:#fdecc8;color:#402c1b;font-size:11px;font-weight:600;vertical-align:3px}
+.m-rec{font-size:13px;color:var(--sub);margin-top:6px}
+.m-note{font-size:11.5px;color:var(--sub);margin-top:14px;line-height:1.5}
+@media (max-width:420px){.m-cell .v{font-size:18px}}
+.prev .no{font-size:12px;color:var(--sub)}
+.prev .tt{font-size:15px;font-weight:600;line-height:1.4;margin:1px 0 3px}
+.prev .champ-mark{display:inline-block;margin-left:6px;padding:0 6px;border-radius:3px;font-size:12px;line-height:19px;background:#fdecc8;color:#402c1b;font-weight:500;vertical-align:2px}
+.prev .pr{font-size:12px;line-height:1.5;color:var(--sub)}
+.prev .go{font-size:12px;margin-top:4px;color:#2383e2}
+@media (max-width:720px){
+  .tg-body{padding-left:4px}
+  .prev-list{grid-template-columns:1fr}
+}
+
+footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+footer a{color:var(--sub)}
+
+@media (max-width:720px){
+  .page{padding:0 16px 80px}
+  .icon{width:76px;height:76px;margin-top:-38px;padding:5px}
+  h1{font-size:30px}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card .bd{padding:6px 8px 8px}
+}
+
+/* ----- 表紙だけを大きく出すモード（?cover を付けて開く。Peatix などに使う画像の書き出し用） ----- */
+body.cover-only .page{display:none}
+body.cover-only{background:#fff}
+body.cover-only .cover{width:1840px}
+</style>
+</head>
+<body>
+
+<div class="cover" id="cover" aria-label="OPEN大会の優勝チーム"></div>
+
+<main class="page">
+  <div class="icon"><img src="画像/logo_2026.png" alt="Mölkky Mania FINAL 2026"></div>
+  <h1>Mölkky Mania FINAL 2026</h1>
+
+  <div class="callout">
+    <div class="ci"><img src="画像/logo_2026.png" alt=""></div>
+    <div>
+      <h2>FINAL 2026</h2>
+      <div class="lines">
+        <p>・2026年シーズン Mölkky Mania FINAL 2026 開催決定！年間王者の座をかけた頂上決戦</p>
+        <p>・全国各地で開催された各OPEN大会で優勝したチームのみが参加できる特別な舞台</p>
+        <p>・各地の激戦を勝ち抜いてきた精鋭たちが年間チャンピオンの称号をかけて戦う</p>
+        <p>・出場チーム全チームに取材予定 &amp; 記事公開予定</p>
+        <p>・全出場選手に出場記念品贈呈</p>
+        <p>・優勝チームには2027年4月〜2028年3月までのMölkky Mania -OPEN- 全大会無料招待券をはじめとした豪華景品を授与予定</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>FINAL 2026</h2>
+  <hr>
+  <ol class="top">
+    <li>実施日時
+      <ul>
+        <li>2027年3月14日（日）</li>
+        <li>開始予定時刻 9:00 ／ 終了予定時刻 17:00頃</li>
+      </ul>
+    </li>
+    <li>実施場所
+      <ul>
+        <li>丸子橋第一広場（予定）</li>
+      </ul>
+    </li>
+    <li>参加資格
+      <ul>
+        <li>全国各地で開催されたOPEN大会の優勝チームメンバー個人に、本大会への参加権利が与えられます。</li>
+      </ul>
+    </li>
+    <li>本大会参加チーム構成
+      <ul>
+        <li>本大会は「チーム戦」として実施されます。（2名〜5名以内）</li>
+        <li>各セットに出場できるメンバーはチーム内の2〜4人で、セットごとに変更が可能です。</li>
+        <li>基本的には、参加資格を得たOPEN大会で優勝した際のチームメンバーで編成し、出場してください。</li>
+        <li>日程などメンバーの都合が合わない場合は、参加権利を持つメンバー同士であれば、異なるOPEN大会で優勝したメンバーとの合同チームを結成して出場することも可能です。</li>
+      </ul>
+    </li>
+  </ol>
+  <div id="entry"></div>
+
+  <hr>
+  <h2>大会当日の対戦表・結果</h2>
+  <p>大会当日は、Mölkky Mania の大会アプリで対戦表と試合結果をリアルタイムでご覧いただけます。</p>
+  <a class="btn" href="https://app.molkky.co.jp/app/">大会アプリを開く</a>
+
+  <hr>
+  <h2>Mölkky Mania FINAL 2025-2026 CHAMPION　『Team Kiitos』</h2>
+  <div class="champ"><img src="画像/champion_2025.jpg" alt="Mölkky Mania FINAL 2025-2026 CHAMPION Team Kiitos" loading="lazy"></div>
+  <div class="prev-btns">
+    <button class="btn" type="button" id="prev-toggle" aria-expanded="false" aria-controls="prev-body">前回大会出場チーム（各チーム紹介記事）<span class="caret"></span></button>
+    <a class="btn" href="https://docs.google.com/spreadsheets/d/163BkIB1dk_KeSaE_OgvH3B7R2ND1FO3-c3rAc2aa-ac/edit?usp=sharing" target="_blank" rel="noopener">前回大会の詳細結果（対戦表・最終順位）</a>
+  </div>
+  <div class="prev-body" id="prev-body" hidden>
+    <p class="note">Mölkky Mania FINAL 2025-2026 出場<span id="prev-count"></span>。チームを押すと、全国モルックカレンダーニュースの出場チーム紹介記事が開きます。
+      （<a href="https://blog.jajapatatas.com/entry/event/mmaniafinal_2526_01" target="_blank" rel="noopener">連載の初回記事</a>）</p>
+    <div class="prev-list" id="prev-list"></div>
+  </div>
+
+  <div class="dbtitle"><h2>OPEN大会優勝チーム</h2><span class="count" id="count"></span></div>
+  <div class="gallery" id="gallery"></div>
+
+  <!-- 投擲成績のポップアップ -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-bg" data-close></div>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <button class="modal-x" data-close aria-label="閉じる">×</button>
+      <div class="m-sub" id="m-sub"></div>
+      <div class="m-title" id="m-title"></div>
+      <div id="m-body"></div>
+    </div>
+  </div>
+
+  <footer>
+    主催：<a href="https://molkky.co.jp/">Mölkky Mania</a>　｜　最新情報は公式X <a href="https://x.com/molkky_mania">@molkky_mania</a> でお知らせします
+  </footer>
+</main>
+
+<script>
+/* =========================================================
+   ここだけ書きかえれば、表紙と一覧が自動で変わります
+   ・写真は「優勝写真」フォルダに file の名前で置く（無ければ灰色の枠になる）
+   ・teams は参加チーム数（わかったら数字を入れる）
+   ・優勝チームが決まったら team と file を入れる
+   ========================================================= */
+const PEATIX_URL = '';   // エントリーページ（公開されたら入れる）
+const APP_PAST_URL = 'https://app.molkky.co.jp/app/#/past/';   // 大会アプリの「過去大会の結果」をその大会で開く（アプリ1-9〜）
+
+const WINNERS = [
+  {date:'2026/01/17', event:'Mölkky Mania Osaka -OPEN- vol.11',        area:'Osaka',    team:'SQUARE',            teams:39, sheet:'10dCPVF1gAc8j-2qwi6A2gW9VOybf8JDHBZf1SBXvr04', file:'01_20260117_大阪_SQUARE.jpg'},
+  {date:'2026/02/14', event:'Mölkky Mania Osaka -OPEN- vol.12',        area:'Osaka',    team:'おこちゃ',          teams:29, pos:'50% 22%', sheet:'18Upjax2D_4paRDQPAHuZmYll3msF9sq6M76LFUYky7c', cover:false, file:'02_20260214_大阪_おこちゃ.jpg'},
+  {date:'2026/02/21', event:'Mölkky Mania Kawasaki -OPEN- Season.5-4', area:'Kawasaki', team:'低空選抜',          teams:86, sheet:'1WRfnlQG4LnUBl3369KOdcsI-B6BdWSeiBuyqdTEybLU', file:'03_20260221_川崎_低空選抜.jpg'},
+  {date:'2026/02/23', event:'Mölkky Mania Aichi -OPEN- vol.1',         area:'Aichi',    team:'92438',             teams:71, sheet:'1LmeobH76hrFTYPt8zfcDE0c_OHbvDN9QMqXFuNf-QnI', file:'04_20260223_愛知_92438.jpg'},
+  {date:'2026/03/07', event:'Mölkky Mania Osaka -OPEN- vol.13',        area:'Osaka',    team:'ほいじゃら',        teams:39, sheet:'1NH5QsfjHebQ3o5ijurS836Y01F8IniUSJi-Q3-hH598', file:'05_20260307_大阪_ほいじゃら.jpg'},
+  {date:'2026/03/14', event:'Mölkky Mania Okayama -OPEN- vol.3',       area:'Okayama',  team:'四国木棋軍団',      teams:32, sheet:'1ix4WiO9Seya10076eCtFvWBeYhtvBRLJBPVPVXRX5Ak', file:'06_20260314_岡山_四国木棋軍団.jpg'},
+  {date:'2026/03/21', event:'Mölkky Mania Kawasaki -OPEN- Season.5-5', area:'Kawasaki', team:'TEEs',              teams:111, sheet:'1z7BRWDR2FV8yloqd3YnUWQWEFBz1fUIW0HuVgi9D6_U', file:'07_20260321_川崎_TEEs.jpg'},
+  {date:'2026/04/11', event:'Mölkky Mania Kawasaki -OPEN- vol.8',      area:'Kawasaki', team:'藤沢モルックCLUB',  teams:95, sheet:'1WRQEgKy9nd-CeEQC_evGCsW6zteEwC3KnvLB0DFlnGw', file:'08_20260411_川崎_藤沢モルックCLUB.jpg'},
+  {date:'2026/04/11', event:'Mölkky Mania Osaka -OPEN- Season.1-1',    area:'Osaka',    team:'偽フラッピング',    teams:52, sheet:'1Zh-RyB2hfQFlq-qwDfmUlCRTvlarnQfk_YboiqCBZw0', file:'09_20260411_大阪_偽フラッピング.jpg'},
+  {date:'2026/05/02', event:'Mölkky Mania Osaka -OPEN- Season.1-2',    area:'Osaka',    team:'あ2',               teams:25, sheet:'1tkKzX07CTy4Su-fXCtxIkFP8BmUfvODDJ9e4WibgyTM', file:'10_20260502_大阪_あ2.jpg'},
+  {date:'2026/05/23', event:'Mölkky Mania Kawasaki -OPEN- Season.6-1', area:'Kawasaki', team:'ざわさんとさにー号', teams:97, ev:'01_0001', no:'062', pos:'50% 6%', file:'11_20260523_川崎_ざわさんとさにー号.jpg'},
+  {date:'2026/06/13', event:'Mölkky Mania Kawasaki -OPEN- Season.6-2', area:'Kawasaki', team:'婆爺梨酢喰',        teams:128, ev:'01_0002', no:'112', file:'12_20260613_川崎_婆爺梨酢喰.jpg'},
+  {date:'2026/07/11', event:'Mölkky Mania Kawasaki -OPEN- Season.6-3', area:'Kawasaki', team:'ALLIN WHITE',       teams:126, ev:'01_0003', no:'063', file:'13_20260711_川崎_ALLIN WHITE.jpg'},
+  {date:'2026/07/18', event:'Mölkky Mania Osaka -OPEN- Season.1-4',    area:'Osaka',    team:'楓源',              teams:34, ev:'02_0004', no:'008', file:'14_20260718_大阪_楓源.jpg'},
+  {date:'2026/08/08', event:'Mölkky Mania Kawasaki -OPEN- Season.6-4', area:'Kawasaki', team:'WARABY',            teams:110, ev:'01_0005', no:'018', file:'15_20260808_川崎_WARABY.jpg'},
+  {date:'2026/08/22', event:'Mölkky Mania Osaka -OPEN- Season.1-5',    area:'Osaka',    team:'croc_弘田上フーガ', teams:16, ev:'02_0006', no:'001', file:'16_20260822_大阪_croc_弘田上フーガ.jpg'},
+  {date:'2026/09/05', event:'Mölkky Mania Tokyo -OPEN- vol.5',         area:'Tokyo',    team:'乃日坂46',          teams:82, ev:'04_0007', no:'009', file:'17_20260905_東京_乃日坂46.jpg'},
+  {date:'2026/09/12', event:'Mölkky Mania Kawasaki -OPEN- Season.6-5', area:'Kawasaki', team:'あきおっく',        teams:106, ev:'01_0008', no:'079', file:'18_20260912_川崎_あきおっく.jpg'},
+  {date:'2026/09/19', event:'Mölkky Mania Osaka -OPEN- vol.14',        area:'Osaka',    team:'EARTH',             teams:20, ev:'02_0010', no:'009', file:'19_20260919_大阪_EARTH.jpg'},
+  {date:'2026/10/10', event:'Mölkky Mania Kawasaki -OPEN- Season.7-1', area:'Kawasaki', team:'出会いはFA',        teams:100, ev:'01_0011', no:'009', file:'20_20261010_川崎_出会いはFA.jpg'},
+  {date:'2026/10/18', event:'Mölkky Mania Osaka -OPEN- Season.2-1',    area:'Osaka',    team:'SQUARE 3J',         teams:18, ev:'02_0012', no:'017', file:'21_20261018_大阪_SQUARE 3J.jpg'},
+  {date:'2026/11/14', event:'Mölkky Mania Kawasaki -OPEN- Season.7-2', area:'Kawasaki', team:'習志野モルッククラブ', teams:96, ev:'01_0014', no:'094', file:'22_20261114_川崎_習志野モルッククラブ.jpg'},
+  {date:'2026/11/28', event:'Mölkky Mania Osaka -OPEN- Season.2-2',    area:'Osaka',    team:'FUTAPPING',         teams:30, ev:'02_0016', no:'010', file:'23_20261128_大阪_FUTAPPING.jpg'},
+  {date:'2026/12/12', event:'Mölkky Mania Kawasaki -OPEN- Season.7-3', area:'Kawasaki', team:'', teams:null, file:''},
+  {date:'2026/12/20', event:'Mölkky Mania Osaka -OPEN- Season.2-3',    area:'Osaka',    team:'', teams:null, file:''},
+];
+
+/* 開催地タグの色（Notion のタグの色） */
+const TAG = {
+  Kawasaki:['#d3e5ef','#183347'], Osaka:['#fadec9','#49290e'], Tokyo:['#ffe2dd','#5d1715'],
+  Aichi:['#dbeddb','#1c3829'], Okayama:['#e8deee','#412454'], Saitama:['#fdecc8','#402c1b'],
+  Sendai:['#f5e0e9','#4c2337'], Hokkaido:['#e3e2e0','#32302c'],
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const photoUrl = f => '優勝写真/' + encodeURIComponent(f);
+
+/* ----- 表紙：左右に8枚ずつ、計16枠 ----- */
+(function buildCover(){
+  const decided = WINNERS.filter(w => w.team && w.cover !== false);   // cover:false のチームは表紙に出さない
+  const cover = document.getElementById('cover');
+  const slots = [];  // [列, 行]
+  for (let r = 1; r <= 4; r++) for (const c of [1,2,4,5]) slots.push([c, r]);
+  // 写真がある大会を優先し、足りないぶんは名前だけの枠にする
+  const tiles = [];
+  let pending = decided.length;
+  const done = () => {
+    if (--pending > 0) return;
+    const withPhoto = decided.filter(w => w._ok), without = decided.filter(w => !w._ok);
+    const pick = withPhoto.concat(without).slice(0, slots.length);
+    pick.forEach((w, i) => {
+      const t = document.createElement('div');
+      t.className = 'tile' + (w._ok ? '' : ' empty');
+      t.style.gridColumn = slots[i][0]; t.style.gridRow = slots[i][1];
+      t.innerHTML = w._ok
+        ? `<img src="${photoUrl(w.file)}" alt="${esc(w.team)}" style="object-position:${w.pos || '50% 50%'}">`
+        : `<span>${esc(w.team)}</span>`;
+      cover.appendChild(t);
+    });
+    const f = document.createElement('div'); f.className = 'fade'; cover.appendChild(f);
+  };
+  decided.forEach(w => {
+    const im = new Image();
+    im.onload = () => { w._ok = true; done(); };
+    im.onerror = () => { w._ok = false; done(); };
+    im.src = photoUrl(w.file);
+  });
+  // 中央のロゴ
+  const e = document.createElement('div');
+  e.className = 'emblem';
+  e.innerHTML = `<img class="emblem-img" src="画像/logo_2026.png" alt="Mölkky Mania FINAL 2026">`;
+  cover.appendChild(e);
+})();
+
+/* ----- 優勝チームのギャラリー ----- */
+(function buildGallery(){
+  const g = document.getElementById('gallery');
+  const decided = WINNERS.filter(w => w.team).length;
+  document.getElementById('count').textContent = decided + 'チーム';
+  WINNERS.forEach(w => {
+    const [bg, fg] = TAG[w.area] || ['#e3e2e0','#32302c'];
+    const card = document.createElement('div');
+    card.className = 'card' + (w.team ? '' : ' tbd');
+    const cv = w.team
+      ? `<div class="cv"><img src="${photoUrl(w.file)}" alt="${esc(w.team)}" loading="lazy" style="object-position:${w.pos || '50% 50%'}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'写真準備中'}))"></div>`
+      : `<div class="cv"><span class="ph">開催予定</span></div>`;
+    card.innerHTML = cv + `
+      <div class="bd">
+        <div class="tt">${w.team ? esc(w.team) : '優勝チーム決定待ち'}</div>
+        <div class="pr sub">${esc(w.date)}</div>
+        <div class="pr">${esc(w.event)}</div>
+        ${w.teams ? `<div class="pr sub">参加 ${w.teams}チーム</div>` : ''}
+        <div class="pr"><span class="tag" style="background:${bg};color:${fg}">${esc(w.area)}</span></div>
+        ${w.ev ? `<button class="stat-btn" type="button">投擲成績を確認</button>
+        <a class="stat-btn res-btn" href="${APP_PAST_URL}${encodeURIComponent(w.ev)}" target="_blank" rel="noopener">大会結果を見る</a>` : ''}
+        ${!w.ev && w.sheet ? `<a class="stat-btn res-btn" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(w.sheet)}/edit?usp=sharing" target="_blank" rel="noopener">大会スプシを見る</a>` : ''}
+      </div>`;
+    if (w.ev) card.querySelector('.stat-btn').addEventListener('click', () => openStats(w));
+    g.appendChild(card);
+  });
+})();
+
+/* ----- 投擲成績（大会アプリのデータをそのまま読む。その大会でのチーム成績） ----- */
+const SB_URL = 'https://lkhqrqhqouptjeteopwq.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxraHFycWhxb3VwdGpldGVvcHdxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY1MDEwMzIsImV4cCI6MjEwMjA3NzAzMn0.9mC42gZfNk__zVmyfOMRmzRp8gRrJFs_TdxsKtd4X9s';   // 大会アプリと同じ「誰でも読める」鍵
+const modal = document.getElementById('modal');
+const closeModal = () => { modal.hidden = true; document.body.style.overflow = ''; };
+modal.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+async function openStats(w){
+  document.getElementById('m-sub').textContent = w.date + '　' + w.event;
+  document.getElementById('m-title').textContent = w.team;
+  const body = document.getElementById('m-body');
+  body.innerHTML = '<p class="note">読み込み中…</p>';
+  modal.hidden = false; document.body.style.overflow = 'hidden';
+  try {
+    const q = `${SB_URL}/rest/v1/v_team_event?event_code=eq.${encodeURIComponent(w.ev)}&team_no=eq.${encodeURIComponent(w.no)}&limit=1`;
+    const res = await fetch(q, {headers:{apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY}});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const [t] = await res.json();
+    if (!t) throw new Error('no data');
+    body.innerHTML = statsHtml(t, w);
+  } catch (e) {
+    body.innerHTML = '<p class="note">成績を読み込めませんでした。時間をおいてもう一度お試しください。</p>';
+  }
+}
+
+function statsHtml(t, w){
+  const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
+  const rk = r => /^\d+$/.test(String(r ?? '')) ? `<span class="rk">大会${r}位</span>` : '';
+  const cell = (k, v, unit, d, r) => {
+    const n = num(v);
+    return `<div class="m-cell"><div class="k">${k}${rk(r)}</div>
+      <div class="v">${n === null ? '-' : esc(n)}${n === null ? '' : `<small>${unit}</small>`}</div>
+      ${d ? `<div class="d">${d}</div>` : ''}</div>`;
+  };
+  const win = num(t.win_matches) ?? 0, lose = num(t.lose_matches) ?? 0, dec = win + lose;
+  const mwr = dec ? Math.round(win / dec * 1000) / 10 : null;
+  const setWins = (num(t.first_win_sets) ?? 0) + (num(t.second_win_sets) ?? 0);
+  const prelim = (num(t.total_matches) ?? 0) - dec;
+  const has = v => (num(v) ?? 0) > 0;
+  return `
+    <div class="m-sec">勝敗</div>
+    <div class="m-grid">
+      ${cell('試合勝率', mwr, '%', `${win}勝 / ${dec}試合`, t.rank_match_win)}
+      ${cell('セット勝率', t.set_win_rate, '%', `${setWins}勝 / ${esc(t.total_sets ?? '-')}セット`, t.rank_set_win)}
+    </div>
+    <div class="m-rec">${win}勝${lose}敗　${esc(t.total_matches ?? '-')}試合${prelim > 0 ? `（うち予選${prelim}試合）` : ''}</div>
+
+    <div class="m-sec">先攻・後攻</div>
+    <div class="m-grid">
+      ${cell('先攻セット勝率', t.first_win_rate, '%', `${esc(t.first_win_sets ?? '-')}勝 / ${esc(t.first_sets ?? '-')}セット`, t.rank_first_win)}
+      ${cell('後攻セット勝率', t.second_win_rate, '%', `${esc(t.second_win_sets ?? '-')}勝 / ${esc(t.second_sets ?? '-')}セット`, t.rank_second_win)}
+    </div>
+
+    <div class="m-sec">スタッツ</div>
+    <div class="m-grid">
+      ${cell('QH率', t.qh_rate, '%', has(t.d_total_throws) ? `${esc(t.total_aim)}投 / ${esc(t.d_total_throws)}投` : '', t.rank_qh)}
+      ${cell('フォルト率', t.f_rate, '%', has(t.total_throws) ? `${esc(t.total_fault)}投 / ${esc(t.total_throws)}投` : '', t.rank_f)}
+      ${cell('上がりターン平均', t.agari_avg, 'ターン', has(t.agari_count) ? `上がり${esc(t.agari_count)}回` : '', t.rank_agari)}
+      ${cell('セット点数平均', t.set_pts_avg, '点', has(t.total_sets) ? `${esc(t.total_sets)}セット中` : '', t.rank_set_pts)}
+      ${cell('平均ブレーク本数', t.break_avg, '本', has(t.break_count) ? `${esc(t.break_count)}投` : '', t.rank_break)}
+      ${cell('平均投擲得点', t.throw_pts_avg, '点', has(t.total_throws) ? `${esc(t.total_throws)}投` : '', t.rank_throw_pts)}
+      ${cell('後攻1投目平均', t.s1_avg, '点', has(t.second_first1_count) ? `${esc(t.second_first1_count)}投` : '', t.rank_s1)}
+      ${cell('平均投擲時間', t.throw_time_avg, '秒', has(t.total_throws) ? `${esc(t.total_throws)}投` : '', t.rank_throw_time)}
+    </div>
+    <p class="m-note">${esc(w.event)}（参加${esc(w.teams ?? '-')}チーム）での成績です。大会アプリに記録された投擲データから集計しています。「大会◯位」は、その大会に出場したチームの中での順位です。</p>`;
+}
+
+/* ----- 前回大会（FINAL 2025-2026）の出場チーム
+   紹介記事：全国モルックカレンダーニュース「Mölkky Mania THE FINAL」出場チーム特別連載
+   出場権を取った大会は 2025年の Notion 特設ページの一覧から ----- */
+const PREV_TEAMS = [
+  {no:1,  team:'SAKURAN333 マヨネーズ', from:'Kawasaki -OPEN- vol.4-3／Saitama -OPEN- なげおさめ', art:'02', img:'01_SAKURAN333マヨネーズ.jpg'},
+  {no:2,  team:"MK King's",            from:'SENDAI -OPEN- vol.1',        art:'03', img:'02_MKKings.jpg'},
+  {no:3,  team:'ざわがしアルムナイ',    from:'Kawasaki -OPEN- vol.5-1',    art:'04', img:'03_ざわがしアルムナイ.jpg'},
+  {no:4,  team:'Team Kiitos',          from:'Tokyo -OPEN- vol.4',         art:'05', img:'04_TeamKiitos.jpg', champ:true},
+  {no:5,  team:'Ankka_SY',             from:'Osaka -OPEN- vol.7',         art:'06', img:'05_Ankka_SY.jpg'},
+  {no:6,  team:'Ankka',                from:'Osaka -OPEN- vol.10',        art:'07', img:'06_Ankka.jpg'},
+  {no:7,  team:'iGo軍団-壱肆伍-',       from:'HOKKAIDO -OPEN- vol.2',      art:'08', img:'07_iGo軍団.jpg'},
+  {no:8,  team:'ゆーにゃん',            from:'Kawasaki -OPEN- Season.5-3', art:'09', img:'08_ゆーにゃん.jpg'},
+  {no:9,  team:'なのぽ',                from:'Kawasaki -OPEN- vol.4-2',    art:'10', img:'09_なのぽ.jpg'},
+  {no:10, team:'トヨタボーイズ',        from:'Osaka -OPEN- vol.8',         art:'11', img:'10_トヨタボーイズ.jpg'},
+  {no:11, team:'MNJ',                  from:'合同チーム（MFJ／海亀）',      art:'12', img:['11_MNJ.jpg','11_MNJ_2.jpg']},
+  {no:12, team:'ミツターK',             from:'Kawasaki -OPEN- vol.4-1',    art:'13', img:'12_ミツターK.jpg'},
+  {no:13, team:'たしくら',              from:'Tokyo -OPEN- vol.3',         art:'14', img:'13_たしくら.jpg'},
+  {no:14, team:'SMA KD',               from:'SENDAI -OPEN- vol.2',        art:'15', img:'14_SMAKD.jpg'},
+  {no:15, team:'バナラボ',              from:'Kawasaki -OPEN- vol.4-5',    art:'16', img:'15_バナラボ.jpg'},
+  {no:16, team:'耐えちゃんず',          from:'Tokyo -OPEN- vol.1',         art:'17', img:'16_耐えちゃんず.jpg'},
+  {no:17, team:'のっすーの野望',        from:'Okayama -OPEN- vol.2',       art:'18', img:'17_のっすーの野望.jpg'},
+  {no:18, team:'チーム右利き',          from:'Kawasaki -OPEN- vol.4-1',    art:'19', img:'18_チーム右利き.jpg'},
+];
+(function buildPrev(){
+  const box = document.getElementById('prev-list');
+  document.getElementById('prev-count').textContent = PREV_TEAMS.length + 'チーム';
+  const tg = document.getElementById('prev-toggle'), body = document.getElementById('prev-body');
+  tg.addEventListener('click', () => {
+    const open = body.hidden;
+    body.hidden = !open; tg.setAttribute('aria-expanded', String(open));
+  });
+  PREV_TEAMS.forEach(p => {
+    const a = document.createElement('a');
+    a.className = 'prev';
+    a.href = 'https://blog.jajapatatas.com/entry/event/mmaniafinal_2526_' + p.art;
+    a.target = '_blank'; a.rel = 'noopener';
+    a.innerHTML = `
+      ${p.img ? `<div class="pv">${[].concat(p.img).map(f => `<img src="前回出場チーム写真/${encodeURIComponent(f)}" alt="${esc(p.team)}" loading="lazy" onerror="this.remove()">`).join('')}</div>` : ''}
+      <div class="pb">
+        <div class="no">出場チーム紹介 #${p.no}</div>
+        <div class="tt">${esc(p.team)}${p.champ ? '<span class="champ-mark">CHAMPION</span>' : ''}</div>
+        <div class="pr">${esc(p.from)}</div>
+        <div class="go">紹介記事を読む</div>
+      </div>`;
+    box.appendChild(a);
+  });
+})();
+
+/* ----- リンク（決まっていれば出す） ----- */
+if (PEATIX_URL) document.getElementById('entry').innerHTML =
+  `<a class="btn primary" href="${esc(PEATIX_URL)}">エントリーはこちら（Peatix）</a>`;
+
+/* ?cover を付けて開くと表紙だけを大きく表示（画像として保存する用） */
+if (new URLSearchParams(location.search).has('cover')) document.body.classList.add('cover-only');
+</script>
+</body>
+</html>
