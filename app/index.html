@@ -116,11 +116,11 @@ function curTL_(){return tlTurns_(S.turnLimit);}
 // ===== アプリのバージョン表記 =====
 // ファイル名（例: molkky_final_7_10.html）から自動でバージョン番号を取り出します。
 // 「7_10」や「7-10」→「7_10」と表示。読み取れないときは下の値を使います。
-const APP_VERSION_FALLBACK='1_8';
+const APP_VERSION_FALLBACK='1_9';
 // ===== 【2026-10-30】新しい版のお知らせ =====
 // APP_BUILD は publish_app.py が公開するときに「公開した時刻」へ置きかえる（手で書き換えない）。
 // 同じ時刻を app/version.json にも置くので、それが自分より新しければホームの一番上にボタンを出す。
-const APP_BUILD='1795836843';
+const APP_BUILD='1795997649';
 let _newBuild_=false,_buildChkAt_=0;
 function checkNewBuild_(){
   if(!/^\d+$/.test(APP_BUILD)||location.protocol==='file:')return;   // 手元で開いたときは確かめない
@@ -13583,17 +13583,46 @@ async function enterMatchFromDeepLink(rawId){
   }finally{_deepLinkBusy=false;}
 }
 
+/* ===== 【1-9】リンクで「過去大会の結果」の大会の画面を開く =====
+   形式: …/app/#/past/＜場所_大会コード＞（例 #/past/01_0014）。FINAL 2026 特設サイトの「大会結果を見る」から使う。
+   開いたあとは、過去大会の一覧で大会を押したときとまったく同じ画面（「← 戻る」で過去大会の一覧へ）。
+   場所の番号が違っても、大会コードが同じならその大会を開く（配信し直しで場所が変わった大会のため）。
+   限定公開でパスワードを入れていない大会・テスト用の大会は開かない（一覧に出さない大会と同じ扱い）。 */
+function parsePastLinkKey_(){
+  const m=(location.hash||'').trim().match(/^#\/past\/([0-9A-Za-z_]+)$/);
+  return m?decodeURIComponent(m[1]):null;
+}
+async function enterPastFromLink_(raw){
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(typeof IN_GAME_PHASES!=='undefined'&&(IN_GAME_PHASES.includes(S.phase)||S.phase==='resultOnlyInput'))return;   // 試合中は割り込まない
+  const meta=await loadEventMeta_();
+  const codeOf=x=>String(x).split('_').slice(1).join('_')||String(x);
+  let k=raw;
+  if(!meta||!meta[k])k=Object.keys(meta||{}).find(x=>codeOf(x)===codeOf(raw))||'';
+  if(!k||evListHidden_(k)){
+    alert('この大会の結果は表示できません。\n過去大会の一覧からお探しください。');
+    S.phase='pastList';render();return;
+  }
+  S._pastKey=k;S._pastTeamsOpen=false;S._pastLoading=true;S._pastStand=undefined;S._pastStandAll={};S.phase='pastEvent';render();
+  sbFetchDoc(k,'standings').then(p=>{S._pastStand=p||null;}).catch(()=>{S._pastStand=null;}).then(()=>{if(S._pastKey===k)renderIfPhase('pastEvent');});
+  syncSettingsFromGitHub(k).catch(()=>{}).then(()=>{S._pastLoading=false;renderIfPhase('pastEvent');});
+}
+
 (function bootstrapDeepLink(){
   const id=parseDeepLinkId();
+  const pk=parsePastLinkKey_();   // 【1-9】
   render(); // まず通常描画
   if(id)enterMatchFromDeepLink(id); // ディープリンクがあれば非同期で着地
+  else if(pk)enterPastFromLink_(pk);
 })();
 
 // 2回目以降：同じタブが開いたままカメラから別のQRを開くと、
 // ページは再読み込みされずハッシュだけが書き換わる。これを検知して再着地する。
 window.addEventListener('hashchange',()=>{
   const id=parseDeepLinkId();
-  if(id)enterMatchFromDeepLink(id);
+  if(id){enterMatchFromDeepLink(id);return;}
+  const pk=parsePastLinkKey_();   // 【1-9】
+  if(pk)enterPastFromLink_(pk);
 });
 </script>
   <script>
