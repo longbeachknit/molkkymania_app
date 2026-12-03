@@ -120,7 +120,7 @@ const APP_VERSION_FALLBACK='1_9';
 // ===== 【2026-10-30】新しい版のお知らせ =====
 // APP_BUILD は publish_app.py が公開するときに「公開した時刻」へ置きかえる（手で書き換えない）。
 // 同じ時刻を app/version.json にも置くので、それが自分より新しければホームの一番上にボタンを出す。
-const APP_BUILD='1795997649';
+const APP_BUILD='1796273493';
 let _newBuild_=false,_buildChkAt_=0;
 function checkNewBuild_(){
   if(!/^\d+$/.test(APP_BUILD)||location.protocol==='file:')return;   // 手元で開いたときは確かめない
@@ -2808,6 +2808,18 @@ async function startQRScan(mode){
   }
 }
 
+/* 【1-9 追記 2026-12-03】「いまどの画面か」を表す目印。これが変わったら画面が切り替わったとみなす */
+let _lastScreenKey_=null;
+function screenKey_(){
+  const p=S.phase;
+  const k=[p];
+  if(p==='tournamentInfo')k.push(S._tiView||'',S._tiPrelimRankOpen?'rank':'');
+  else if(p==='beginner')k.push(S._bgView||'');
+  else if(p==='pstat')k.push(_ps.mode||'');
+  else if(p==='exhibition')k.push(S._exView||'');
+  else if(p==='pastEvent')k.push(S._pastKey||'');
+  return k.join('|');
+}
 function render(){
   const app=document.getElementById('app');
   const p=S.phase;
@@ -2858,6 +2870,11 @@ function render(){
   else if(p==='viewPersonDetail')app.innerHTML=rViewPersonDetail();
   else if(p==='viewPersonEvents')app.innerHTML=rViewPersonEvents();   // 【2026-10-27】大会別の成績
   else if(p==='beginner')app.innerHTML=rBeginner();
+  /* 【1-9 追記 2026-12-03】別の画面に切り替わったら、必ず一番上から表示する。
+     これまでは前の画面のスクロール位置が残り、「大会の詳細」などが途中から表示されていた。
+     同じ画面の中の描き直し（入力・開閉・読み込み完了など）では位置を動かさない。 */
+  const _sk=screenKey_();
+  if(_sk!==_lastScreenKey_){_lastScreenKey_=_sk;try{window.scrollTo(0,0);}catch(e){}}
   bind();
   saveMatchState();
   scPaintAll();   // 【8-6】試合システム図の矢印を、表の上に重ねて描く
@@ -3554,6 +3571,16 @@ function rSetup(){
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       ${[['btn-go-past','過去大会の結果'],['btn-go-pstat','個人投擲成績']].map(([id,l])=>`<button id="${id}" style="padding:12px 4px;font-size:13px;font-weight:700;background:#fff;border:1.5px solid #FFCB3D;border-radius:10px;color:#1a1a1a;cursor:pointer;line-height:1.35;">${l}</button>`).join('')}
     </div>
+    <!-- 【1-9 追記 2026-12-03】モルマニファイナル特設ページへのリンク。
+         写真は Peatix のトップと同じもの（特設サイトに置いてある軽い版を読む＝アプリ本体は重くならない） -->
+    <a id="btn-go-final2026" href="https://app.molkky.co.jp/final2026/" target="_blank" rel="noopener"
+       style="display:block;margin-top:10px;background:#fff;border:1.5px solid #FFCB3D;border-radius:12px;overflow:hidden;text-decoration:none;color:#1a1a1a;">
+      <img src="https://app.molkky.co.jp/final2026/%E7%94%BB%E5%83%8F/cover_920.jpg"
+           srcset="https://app.molkky.co.jp/final2026/%E7%94%BB%E5%83%8F/cover_920.jpg 920w, https://app.molkky.co.jp/final2026/%E7%94%BB%E5%83%8F/cover_1280.jpg 1280w"
+           sizes="(max-width:520px) 100vw, 520px" loading="lazy" alt="Mölkky Mania FINAL 2026"
+           style="display:block;width:100%;aspect-ratio:1840/900;object-fit:cover;background:#f5f1e6;">
+      <div style="padding:10px 12px;font-size:13px;font-weight:700;text-align:center;line-height:1.35;">モルマニファイナル特設ページはこちら</div>
+    </a>
   </div>`;
 }
 
