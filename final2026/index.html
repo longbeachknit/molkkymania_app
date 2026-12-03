@@ -9,11 +9,9 @@
 <meta property="og:url" content="https://app.molkky.co.jp/final2026/">
 <meta property="og:image" content="https://app.molkky.co.jp/final2026/%E7%94%BB%E5%83%8F/logo_2026.png">
 <meta name="twitter:card" content="summary">
-<link rel="icon" href="画像/logo_2026.png">
+<link rel="icon" href="画像/logo_2026_small.png">
+<link rel="preload" as="image" href="画像/cover_1280.jpg" imagesrcset="画像/cover_920.jpg 920w, 画像/cover_1280.jpg 1280w, 画像/cover_1840.jpg 1840w" imagesizes="100vw" fetchpriority="high">
 <meta name="description" content="全国各地のOPEN大会を制した優勝チームだけが集う、Mölkky Mania の年間王者決定戦。2027年3月14日（日）開催。">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Marcellus&family=Rye&display=swap" rel="stylesheet">
 <style>
 /* ===== Notion の公開ページに似せた見た目 ===== */
 :root{
@@ -40,6 +38,8 @@ a{color:inherit;text-decoration:underline;text-decoration-color:rgba(55,53,47,.4
   display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;grid-template-rows:repeat(4,1fr);
   container-type:inline-size;
 }
+.cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+body.cover-only .cover-img{display:none}
 .tile{position:relative;overflow:hidden;background:#ecebe8;border:1px solid #fff}
 .tile img{width:100%;height:100%;object-fit:cover;display:block}
 .tile .cap{
@@ -204,14 +204,17 @@ body.cover-only .cover{width:1840px}
 </head>
 <body>
 
-<div class="cover" id="cover" aria-label="OPEN大会の優勝チーム"></div>
+<div class="cover" id="cover" aria-label="OPEN大会の優勝チーム">
+  <!-- 表紙は1枚の画像（軽くするため）。写真やロゴを変えたら ?cover で開いて撮り直し、画像/cover_*.jpg を作り直す -->
+  <img class="cover-img" src="画像/cover_1280.jpg" srcset="画像/cover_920.jpg 920w, 画像/cover_1280.jpg 1280w, 画像/cover_1840.jpg 1840w" sizes="100vw" fetchpriority="high" decoding="async" alt="Mölkky Mania FINAL 2026 ロゴと、OPEN大会優勝チームの写真">
+</div>
 
 <main class="page">
-  <div class="icon"><img src="画像/logo_2026.png" alt="Mölkky Mania FINAL 2026"></div>
+  <div class="icon"><img src="画像/logo_2026_small.png" alt="Mölkky Mania FINAL 2026"></div>
   <h1>Mölkky Mania FINAL 2026</h1>
 
   <div class="callout">
-    <div class="ci"><img src="画像/logo_2026.png" alt=""></div>
+    <div class="ci"><img src="画像/logo_2026_small.png" alt=""></div>
     <div>
       <h2>FINAL 2026</h2>
       <div class="lines">
@@ -337,10 +340,12 @@ const TAG = {
   Sendai:['#f5e0e9','#4c2337'], Hokkaido:['#e3e2e0','#32302c'],
 };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const photoUrl = f => '優勝写真/' + encodeURIComponent(f);
+const photoUrl = f => '優勝写真_小/' + encodeURIComponent(f);      // カード用（軽い写真）
+const photoUrlHQ = f => '優勝写真/' + encodeURIComponent(f);      // 表紙の組み立て用（元の写真）
 
 /* ----- 表紙：左右に8枚ずつ、計16枠 ----- */
 (function buildCover(){
+  if (!new URLSearchParams(location.search).has('cover')) return;   // ふだんは1枚画像を出すので組み立てない
   const decided = WINNERS.filter(w => w.team && w.cover !== false);   // cover:false のチームは表紙に出さない
   const cover = document.getElementById('cover');
   const slots = [];  // [列, 行]
@@ -357,7 +362,7 @@ const photoUrl = f => '優勝写真/' + encodeURIComponent(f);
       t.className = 'tile' + (w._ok ? '' : ' empty');
       t.style.gridColumn = slots[i][0]; t.style.gridRow = slots[i][1];
       t.innerHTML = w._ok
-        ? `<img src="${photoUrl(w.file)}" alt="${esc(w.team)}" style="object-position:${w.pos || '50% 50%'}">`
+        ? `<img src="${photoUrlHQ(w.file)}" alt="${esc(w.team)}" style="object-position:${w.pos || '50% 50%'}">`
         : `<span>${esc(w.team)}</span>`;
       cover.appendChild(t);
     });
@@ -367,7 +372,7 @@ const photoUrl = f => '優勝写真/' + encodeURIComponent(f);
     const im = new Image();
     im.onload = () => { w._ok = true; done(); };
     im.onerror = () => { w._ok = false; done(); };
-    im.src = photoUrl(w.file);
+    im.src = photoUrlHQ(w.file);
   });
   // 中央のロゴ
   const e = document.createElement('div');
@@ -509,7 +514,7 @@ const PREV_TEAMS = [
     a.href = 'https://blog.jajapatatas.com/entry/event/mmaniafinal_2526_' + p.art;
     a.target = '_blank'; a.rel = 'noopener';
     a.innerHTML = `
-      ${p.img ? `<div class="pv">${[].concat(p.img).map(f => `<img src="前回出場チーム写真/${encodeURIComponent(f)}" alt="${esc(p.team)}" loading="lazy" onerror="this.remove()">`).join('')}</div>` : ''}
+      ${p.img ? `<div class="pv">${[].concat(p.img).map(f => `<img src="前回出場チーム写真_小/${encodeURIComponent(f)}" alt="${esc(p.team)}" loading="lazy" onerror="this.remove()">`).join('')}</div>` : ''}
       <div class="pb">
         <div class="no">出場チーム紹介 #${p.no}</div>
         <div class="tt">${esc(p.team)}${p.champ ? '<span class="champ-mark">CHAMPION</span>' : ''}</div>
