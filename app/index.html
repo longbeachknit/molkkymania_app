@@ -116,11 +116,11 @@ function curTL_(){return tlTurns_(S.turnLimit);}
 // ===== アプリのバージョン表記 =====
 // ファイル名（例: molkky_final_7_10.html）から自動でバージョン番号を取り出します。
 // 「7_10」や「7-10」→「7_10」と表示。読み取れないときは下の値を使います。
-const APP_VERSION_FALLBACK='1_9';
+const APP_VERSION_FALLBACK='1_10';
 // ===== 【2026-10-30】新しい版のお知らせ =====
 // APP_BUILD は publish_app.py が公開するときに「公開した時刻」へ置きかえる（手で書き換えない）。
 // 同じ時刻を app/version.json にも置くので、それが自分より新しければホームの一番上にボタンを出す。
-const APP_BUILD='1796273493';
+const APP_BUILD='1796437629';
 let _newBuild_=false,_buildChkAt_=0;
 function checkNewBuild_(){
   if(!/^\d+$/.test(APP_BUILD)||location.protocol==='file:')return;   // 手元で開いたときは確かめない
@@ -3215,7 +3215,7 @@ function rBeginner(){
       +STEP(['チームナンバーかチーム名で、自分のチームを選びます',
              '受付パスワード（数字4桁）を入力します。パスワードは会場に掲示しています（分からなければスタッフへ）',
              'いくつかの質問に答えて、受付完了です'])
-      +NOTE('受付が終わると「〇〇 として参加中」と表示され、カードに「現在」の枠（いまの位置と次の試合）が出ます。<br><b>自分の試合が自動で表示されるようになるので、必ず受付をしてください。</b>取り消すときは、同じところの「解除」を押します。'))
+      +NOTE('受付が終わると、右側に「参加中のチーム」としてチーム番号（No.〇〇）とチーム名が表示され、カードに「現在」の枠（いまの位置と次の試合）が出ます。<br><b>自分の試合が自動で表示されるようになるので、必ず受付をしてください。</b>取り消すときは、同じところの「解除」を押します。'))
 
     +appStep('6-2','次の試合のコートに行く',
       P('受付が済んでいれば、「現在」の枠に<b>次の試合の相手・コート・開始時刻</b>が出ます。そのコートへ移動してください。')
@@ -3488,7 +3488,11 @@ function rSetup(){
   const _myName=_myTeamObj?_myTeamObj.name:('No.'+(_my?_my.teamId:''));
   const _rightSide=_my
     ?`<div style="flex-shrink:0;width:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:${_themeSoft};border:1px solid ${_theme};border-radius:12px;padding:10px 8px;">
-        <div style="font-size:12px;color:#1a1a1a;font-weight:800;text-align:center;line-height:1.35;word-break:break-word;">${escH(_myName)}<br>として参加中</div>
+        <div style="text-align:center;line-height:1.35;word-break:break-word;">   <!-- 【1-10】チーム番号も出す（運営が番号で探せるように） -->
+          <div style="font-size:10px;color:#4b5563;font-weight:700;">参加中の${isSinglesActive()?'選手':'チーム'}</div>
+          <div style="font-size:16px;color:#1a1a1a;font-weight:800;margin-top:1px;">No.${escH(_my?_my.teamId:'')}</div>
+          ${_myTeamObj?`<div style="font-size:12px;color:#1a1a1a;font-weight:800;margin-top:2px;">${escH(_myTeamObj.name)}</div>`:''}
+        </div>
         <button id="btn-clear-myteam" style="font-size:11px;font-weight:700;color:#1a1a1a;background:#fff;border:1px solid ${_theme};border-radius:9px;padding:4px 12px;cursor:pointer;white-space:nowrap;">解除</button>
       </div>`
     :`<button id="btn-go-reception" style="flex-shrink:0;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;background:#FFCB3D;color:#2b2100;border:none;border-radius:12px;cursor:pointer;text-align:center;line-height:1.3;">
