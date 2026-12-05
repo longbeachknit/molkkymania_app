@@ -60,6 +60,40 @@ function rcpAll(){try{return JSON.parse(localStorage.getItem('demo_rcp')||'{}');
 function rcpPut(row){if(!row)return;var a=rcpAll();a[String(row.team_no)]=row;localStorage.setItem('demo_rcp',JSON.stringify(a));}
 function rcpGet(no){var r=rcpAll()[String(no)];if(!r)return {found:false};var o=JSON.parse(JSON.stringify(r));o.found=true;return o;}
 
+/* ③-2 送った試合結果の置き場（体験用の保存場所にだけ残す）。
+   本物のデータベースと同じ3つの表（team_results／throws／personal_summary）の形で持ち、
+   アプリが読みに来たら、ここから答える。これで「結果送信済み」の表示がそのまま動く。 */
+var RES_TABLES={team_results:'teams',throws:'throws',personal_summary:'summary'};
+function resAll(){try{var d=JSON.parse(localStorage.getItem('demo_results')||'null');if(d&&d.teams)return d;}catch(e){}return {teams:[],throws:[],summary:[]};}
+function resPut(p){
+  var mid=String((p&&p.match_id)||'');if(!mid)return;
+  var ev=String(p.event_code||''),d=resAll();
+  function put(k,list,keepIfEmpty){
+    list=list||[];
+    if(keepIfEmpty&&!list.length)return;   // 点数だけの送信では、前の投擲の記録を消さない（本物と同じ）
+    d[k]=d[k].filter(function(r){return r.match_id!==mid;}).concat(list.map(function(r){var o=JSON.parse(JSON.stringify(r));o.match_id=mid;o.event_code=ev;return o;}));
+  }
+  put('teams',p.teams,false);put('throws',p.throws,true);put('summary',p.summary,true);
+  localStorage.setItem('demo_results',JSON.stringify(d));
+}
+function resQuery(table,u){
+  var k=RES_TABLES[table];if(!k)return null;
+  var rows=resAll()[k].slice();
+  var q=(u.split('?')[1]||'').split('&'),order='';
+  q.forEach(function(kv){
+    var i=kv.indexOf('=');if(i<0)return;
+    var name=kv.slice(0,i),val=kv.slice(i+1);
+    if(name==='select'||name==='limit'||name==='offset')return;
+    if(name==='order'){order=val;return;}
+    if(val.indexOf('eq.')===0){var v=val.slice(3);rows=rows.filter(function(r){return String(r[name])===v;});}
+    else if(val.indexOf('in.(')===0){var l=val.slice(4,-1).split(',').map(function(x){return x.replace(/"/g,'');});rows=rows.filter(function(r){return l.indexOf(String(r[name]))>=0;});}
+  });
+  if(order){var ks=order.split(',').map(function(x){return x.split('.')[0];});
+    rows.sort(function(a,b){for(var i=0;i<ks.length;i++){var x=a[ks[i]],y=b[ks[i]];if(x==y)continue;return (typeof x==='number'&&typeof y==='number')?x-y:String(x)<String(y)?-1:1;}return 0;});}
+  return rows;
+}
+function JR(rows){var n=rows.length;return Promise.resolve(new Response(JSON.stringify(rows),{status:200,headers:{'Content-Type':'application/json','Content-Range':(n?'0-'+(n-1):'*')+'/'+n}}));}
+
 /* ④ 通信の見張り */
 var realFetch=window.fetch.bind(window);
 function J(obj,status){return Promise.resolve(new Response(JSON.stringify(obj),{status:status||200,headers:{'Content-Type':'application/json'}}));}
@@ -82,7 +116,7 @@ window.fetch=function(input,init){
     D.log.push({blocked:true,method:method,url:url.slice(0,120),rpc:rpc});
     if(rpc==='check_reception')return J(rcpGet(b&&b.p_team_no));
     if(rpc==='submit_reception'){rcpPut(b&&b.p_row);return J({status:'ok'});}
-    if(rpc==='submit_match'){var p=(b&&b.p_payload)||{};return J({status:'ok',teams:(p.teams||[]).length,throws:(p.throws||[]).length,summary:(p.summary||[]).length});}
+    if(rpc==='submit_match'){var p=(b&&b.p_payload)||{};resPut(p);return J({status:'ok',teams:(p.teams||[]).length,throws:(p.throws||[]).length,summary:(p.summary||[]).length});}
     if(rpc==='get_private_pw')return J(null);
     return J({status:'ok',v:2,demo:true});
   }
@@ -98,7 +132,9 @@ window.fetch=function(input,init){
         if(sel.indexOf('tu:')===0)return J([{tu:pl.teamsUpdatedAt||''}]);
         return J([{event_key:D.key,venue_code:D.venue,event_code:D.code,kind:kind,updated_at:D.stamp,payload:pl}]);
       }
-      return J([]);   // 結果・成績などは「まだ何もない」
+      var tm=u.match(/\/rest\/v1\/([a-z_]+)\?/),rr=tm?resQuery(tm[1],u):null;
+      if(rr)return JR(rr);   // 体験用で送った試合結果
+      return J([]);   // それ以外（運営の結果反映・成績の集計など）は「まだ何もない」
     }
     /* それ以外（過去大会・ランキングなど）は本物を読む。ただしモデル大会の行は外す */
     return realFetch(input,init).then(function(res){
