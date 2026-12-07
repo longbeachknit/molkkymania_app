@@ -1786,11 +1786,14 @@ function saveMyTeams_(map){
     localStorage.setItem(MYTEAM_KEY,JSON.stringify({byEvent:map}));
   }catch(e){}
 }
-function saveMyTeam(eventCode,teamId){
+/* 【1-10 追記 2026-12-07】pre=true は「事前登録」（チームを選んだだけ・当日受付はまだ）。
+   当日受付が終わると、ふつうの saveMyTeam（pre なし）で上書きされ「受付済み」になる。 */
+function saveMyTeam(eventCode,teamId,pre){
   const map=loadMyTeams_();
-  map[String(eventCode||'')]={teamId:String(teamId),at:Date.now()};
+  map[String(eventCode||'')]=pre?{teamId:String(teamId),at:Date.now(),pre:true}:{teamId:String(teamId),at:Date.now()};
   saveMyTeams_(map);
 }
+const MYTEAM_PRE_TTL=120*24*60*60*1000; // 事前登録は大会の何か月も前にすることがあるので、120日まで残す
 // eventCode を渡すと、その大会の受付だけを解除。渡さなければ全部
 function clearMyTeam(eventCode){
   if(eventCode==null||eventCode===''){saveMyTeams_({});return;}
@@ -1804,9 +1807,51 @@ function getValidMyTeam(activeEventCode){
   const map=loadMyTeams_();
   const v=map[cur];
   if(!v||!v.teamId)return null;
-  if(!v.at||(Date.now()-v.at)>MYTEAM_TTL){clearMyTeam(cur);return null;}
-  return {eventCode:cur,teamId:String(v.teamId),at:v.at};
+  if(!v.at||(Date.now()-v.at)>(v.pre?MYTEAM_PRE_TTL:MYTEAM_TTL)){clearMyTeam(cur);return null;}
+  return {eventCode:cur,teamId:String(v.teamId),at:v.at,pre:v.pre===true};
 }
+/* 【1-10 追記 2026-12-07】「当日受付」に切り替える時刻を過ぎたか。
+   ・タイムスケジュールに「受付」の行があり時間が読めれば … 試合開催期間の開始日の、その受付開始時刻の1時間前
+     （「受付」を含む行がいくつかあるときは、いちばん早い時刻。交流戦の受付などは昼以降なので選ばれない）
+   ・無い／読めない／まだ届いていない … 開始日の 0:00
+   ・開始日が入っていない大会 … これまでどおり当日扱い（＝いつでも当日受付） */
+function rcpSwitchTime_(tour){
+  const m=String((tour&&tour.eventPeriodStart)||'').match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if(!m)return null;
+  let min=0;
+  try{
+    const ls=(typeof S!=='undefined')?S._liveSched:null;
+    if(ls&&ls.code===tour.eventCode){
+      let best=null;
+      (ls.rows||[]).forEach(r=>{
+        if(!r||r.type==='header'||r.type==='gap'||String(r.name||'').indexOf('受付')<0)return;
+        const t=String(r.time||'').match(/(\d{1,2})\s*[:：]\s*(\d{2})/);
+        if(t){const a=parseInt(t[1],10)*60+parseInt(t[2],10);if(best==null||a<best)best=a;}
+      });
+      if(best!=null)min=best-60;
+    }else{
+      /* まだ読み込み中（ホームを開いた直後の一瞬）は、開始日のあいだは事前登録のままにしておく。
+         読み終わったら（読めなかったときも空として）描き直されて、上の決め方になる。
+         こうしないと、当日の朝に「当日受付」が一瞬出てから事前登録に戻ってしまう */
+      min=24*60;
+    }
+  }catch(e){}
+  return new Date(+m[1],+m[2]-1,+m[3],0,min);
+}
+function isEventDayReached_(tour){
+  const st=rcpSwitchTime_(tour);
+  if(!st)return true;
+  return Date.now()>=st.getTime();
+}
+/* ホームを開いたまま切り替わる時刻を迎えたら、30秒以内にボタンを描き直す */
+setInterval(()=>{
+  try{
+    if(typeof S==='undefined'||S.phase!=='setup')return;
+    const lt=posLiveTour_();if(!lt)return;
+    const r=isEventDayReached_(lt);
+    if(S._rcpDayShown!==undefined&&S._rcpDayShown!==r)render();
+  }catch(e){}
+},30000);
 // チームNo・試合区分から対戦カードを検索（ソート済み配列を返す）
 // ===== 試合ラベル解決：試合区分名＋（トーナメント名＋ラウンド名）を組み立てる =====
 // tourneyCode未指定の場合は対戦表(tour.matches)からmatchIdで照合して補完する
@@ -3406,8 +3451,9 @@ function rBeginner(){
     +P('アプリ（MMOSS）を使う大会があります。使うかどうかは、事前のご案内と受付でお伝えします。<br>流れは「受付する → コートに行く → 試合を始める → 点数を入れる → 結果を送る」です。')
 
     +appStep('6-1','まず「受付」をします',
-      P('ホーム画面の開催中の大会のカードにある '+KEY('📝 受付（'+(isSinglesActive()?'選手':'チーム')+'登録）')+' を押します。')
-      +STEP(['チームナンバーかチーム名で、自分のチームを選びます',
+      P('大会当日より前は、ホーム画面の開催中の大会のカードにある '+KEY('📝 '+(isSinglesActive()?'選手':'チーム')+'選択（事前登録）')+' から、自分の'+(isSinglesActive()?'名前':'チーム')+'を選んでおけます（パスワードや質問はありません。受付ではないので、当日の受付は必要です）。選んでおくと、ホーム画面が自分の'+(isSinglesActive()?'選手':'チーム')+'向けの表示になります。')
+      +P('大会当日は、同じところに出る '+KEY('📝 当日受付')+' を押します。事前登録していれば「この'+(isSinglesActive()?'選手':'チーム')+'で受付しますか？」と出るので、合っていれば「はい」、違えば「別の'+(isSinglesActive()?'選手':'チーム')+'を選ぶ」を押します。')
+      +STEP(['チームナンバーかチーム名で、自分のチームを選びます（事前登録していれば確認だけ）',
              '受付パスワード（数字4桁）を入力します。パスワードは会場に掲示しています（分からなければスタッフへ）',
              'いくつかの質問に答えて、受付完了です'])
       +NOTE('受付が終わると、右側に「参加中のチーム」としてチーム番号（No.〇〇）とチーム名が表示され、カードに「現在」の枠（いまの位置と次の試合）が出ます。<br><b>自分の試合が自動で表示されるようになるので、必ず受付をしてください。</b>取り消すときは、同じところの「解除」を押します。'))
@@ -3681,7 +3727,34 @@ function rSetup(){
   const _rawName=(_liveTour&&_liveTour.displayName&&_liveTour.displayName.trim())?_liveTour.displayName:(_liveTour?_liveTour.eventName:'');
   const _nameHtml=escH(_rawName).replace(/\\n/g,'<br>').replace(/\n/g,'<br>');
   const _myName=_myTeamObj?_myTeamObj.name:('No.'+(_my?_my.teamId:''));
-  const _rightSide=_my
+  /* 【1-10 追記 2026-12-07】チーム登録と受付を分けた。
+     当日より前：事前登録していなければ「チーム選択（事前登録）」／していれば「事前登録」の枠（変更・解除）
+     当日から　：受付していなければ「当日受付」（事前登録していればそのチームを小さく添える）／受付済みは今までどおり */
+  const _W=isSinglesActive()?'選手':'チーム';
+  const _dayReached=_liveTour?isEventDayReached_(_liveTour):true;
+  S._rcpDayShown=_dayReached;   // 切り替わりの見張り用（rcpSwitchTime_ の下の setInterval）
+  const _isPre=!!(_my&&_my.pre);
+  const _preBox=`<div style="flex-shrink:0;width:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:${_themeSoft};border:1px solid ${_theme};border-radius:12px;padding:10px 8px;">
+        <div style="text-align:center;line-height:1.35;word-break:break-word;">
+          <div style="font-size:10px;color:#4b5563;font-weight:700;">事前登録した${_W}</div>
+          <div style="font-size:16px;color:#1a1a1a;font-weight:800;margin-top:1px;">No.${escH(_my?_my.teamId:'')}</div>
+          ${_myTeamObj?`<div style="font-size:12px;color:#1a1a1a;font-weight:800;margin-top:2px;">${escH(_myTeamObj.name)}</div>`:''}
+        </div>
+        <div style="display:flex;gap:4px;">
+          <button id="btn-go-prereg" style="font-size:11px;font-weight:700;color:#1a1a1a;background:#fff;border:1px solid ${_theme};border-radius:9px;padding:4px 8px;cursor:pointer;white-space:nowrap;">変更</button>
+          <button id="btn-clear-myteam" style="font-size:11px;font-weight:700;color:#1a1a1a;background:#fff;border:1px solid ${_theme};border-radius:9px;padding:4px 8px;cursor:pointer;white-space:nowrap;">解除</button>
+        </div>
+      </div>`;
+  const _preBtn=`<button id="btn-go-prereg" style="flex-shrink:0;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;background:#FFCB3D;color:#2b2100;border:none;border-radius:12px;cursor:pointer;text-align:center;line-height:1.3;">
+        <span style="font-size:30px;">📝</span>
+        <span style="font-size:15px;font-weight:800;">${_W}選択<br><span style="font-size:11px;font-weight:700;">（事前登録）</span></span>
+      </button>`;
+  const _dayBtn=`<button id="btn-go-reception" style="flex-shrink:0;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;background:#FFCB3D;color:#2b2100;border:none;border-radius:12px;cursor:pointer;text-align:center;line-height:1.3;">
+        <span style="font-size:30px;">📝</span>
+        <span style="font-size:15px;font-weight:800;">当日受付</span>
+        ${_isPre?`<span style="font-size:10px;font-weight:700;line-height:1.4;">事前登録：No.${escH(_my.teamId)}</span>`:''}
+      </button>`;
+  const _rightSide=(_my&&!_isPre)
     ?`<div style="flex-shrink:0;width:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:${_themeSoft};border:1px solid ${_theme};border-radius:12px;padding:10px 8px;">
         <div style="text-align:center;line-height:1.35;word-break:break-word;">   <!-- 【1-10】チーム番号も出す（運営が番号で探せるように） -->
           <div style="font-size:10px;color:#4b5563;font-weight:700;">参加中の${isSinglesActive()?'選手':'チーム'}</div>
@@ -3690,10 +3763,7 @@ function rSetup(){
         </div>
         <button id="btn-clear-myteam" style="font-size:11px;font-weight:700;color:#1a1a1a;background:#fff;border:1px solid ${_theme};border-radius:9px;padding:4px 12px;cursor:pointer;white-space:nowrap;">解除</button>
       </div>`
-    :`<button id="btn-go-reception" style="flex-shrink:0;width:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;background:#FFCB3D;color:#2b2100;border:none;border-radius:12px;cursor:pointer;text-align:center;line-height:1.3;">
-        <span style="font-size:30px;">📝</span>
-        <span style="font-size:15px;font-weight:800;">受付<br><span style="font-size:11px;font-weight:700;">（${isSinglesActive()?'選手':'チーム'}登録）</span></span>
-      </button>`;
+    :(_dayReached?_dayBtn:(_isPre?_preBox:_preBtn));
 
   const _eventCard=_locked?privLockedCardHtml_(_liveTour,_theme,_nameHtml,_venueName,_period):`<div style="margin-bottom:20px;padding:14px 16px;background:${_themeBg};border:1.5px solid ${_theme};border-radius:14px;">
     <div style="display:flex;align-items:stretch;gap:12px;">
@@ -9895,8 +9965,45 @@ function rReception(){
         </div>`;
       })();
 
+  const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  /* 【1-10 追記 2026-12-07】事前登録（当日より前）：チームを選ぶだけ。パスワード・質問なし、どこにも送らない */
+  if(st.preReg){
+    return`<div style="padding:8px 0 4px;">
+    ${rcpHeader(_W+'選択（事前登録）','setup')}
+    <div style="font-size:13px;color:#6b7280;margin-bottom:16px;line-height:1.7;">${esc(tour.eventName||'大会')}に出場する${_sgl?'ご自分の名前':'チーム'}を選んでください。<br>選ぶと、ホーム画面があなたの${_W}向けの表示（対戦コート・次の試合など）になります。<br>※これは受付ではありません。大会当日に、会場で「当日受付」をしてください。</div>
+    <div class="card" style="padding:16px;margin-bottom:12px;">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        ${modeTab('select',_sgl?'名前から選ぶ':'チーム名から選ぶ')}
+        ${modeTab('search',_W+'Noで入力')}
+      </div>
+      ${selectBlock}
+      ${st.loginError?`<div style="font-size:13px;color:#b91c1c;margin-top:10px;">${st.loginError}</div>`:''}
+      <button class="btn btn-green" id="btn-rcp-team-next" style="width:100%;padding:14px;font-size:16px;font-weight:700;margin-top:16px;">この${_W}で登録する</button>
+    </div>
+  </div>`;
+  }
+  /* 【1-10 追記 2026-12-07】当日受付：事前登録したチームがあれば、まず「このチームで受付しますか？」 */
+  const preT=(st.preTeamId&&!st.pickOther)?teams.find(t=>String(t.id)===String(st.preTeamId)):null;
+  if(preT){
+    return`<div style="padding:8px 0 4px;">
+    ${rcpHeader('当日受付','setup')}
+    <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">${esc(tour.eventName||'大会')}の受付を行います。</div>
+    <div class="card" style="padding:16px;margin-bottom:12px;">
+      <div style="font-size:13px;color:#6b7280;margin-bottom:8px;">事前登録した${_W}</div>
+      <div style="padding:12px 14px;background:#E1F5EE;border-radius:10px;">
+        <div style="font-size:13px;color:#085041;font-weight:700;">No.${esc(preT.id)}</div>
+        <div style="font-size:17px;color:#085041;font-weight:800;margin-top:2px;">${esc(preT.name||'')}</div>
+      </div>
+      <div style="font-size:15px;font-weight:700;color:#111;margin:16px 0 4px;text-align:center;">この${_W}で受付しますか？</div>
+      ${st.loginError?`<div style="font-size:13px;color:#b91c1c;margin-top:10px;">${st.loginError}</div>`:''}
+      <button class="btn btn-green" id="btn-rcp-team-next" ${st.checking?'disabled':''} style="width:100%;padding:14px;font-size:16px;font-weight:700;margin-top:12px;">${st.checking?'確認中...':'はい、この'+_W+'で受付する →'}</button>
+      <button id="btn-rcp-pick-other" style="width:100%;padding:12px;font-size:14px;font-weight:700;margin-top:10px;background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;color:#374151;cursor:pointer;">別の${_W}を選ぶ</button>
+    </div>
+  </div>`;
+  }
+
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付','setup')}
+    ${rcpHeader('当日受付','setup')}
     <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">${tour.eventName||'大会'}の受付を行います。<br>まずは${_sgl?'ご自分の名前':'チーム'}を選択してください。</div>
     <div class="card" style="padding:16px;margin-bottom:12px;">
       <div style="display:flex;gap:8px;margin-bottom:14px;">
@@ -9915,7 +10022,7 @@ function rRcpPw(){
   const st=_rcpState;
   const t=rcpTeam();
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付','reception')}
+    ${rcpHeader('当日受付','reception')}
     <div style="font-size:13px;color:#6b7280;margin-bottom:16px;">${t?t.name+'（No.'+t.id+'）':''}</div>
     <div class="card" style="padding:16px;margin-bottom:12px;">
       <div style="font-size:13px;color:#6b7280;margin-bottom:4px;">受付パスワード（数字4桁／会場掲示）</div>
@@ -9936,7 +10043,7 @@ function rcpTeam(){
 function rRcpQ1(){
   const st=_rcpState;
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付','reception')}
+    ${rcpHeader('当日受付','reception')}
     ${rcpProgress(1)}
     <div style="font-size:17px;font-weight:700;color:#111;line-height:1.5;margin-bottom:20px;">${isSinglesActive()?'❶ 開会式までに会場に到着する見込みですか？':'❶ 開会式までに会場に、自分を含めてチームメンバーが最低2人は到着する見込みですか？'}</div>
     ${rcpChoice('q1','arrive',st.q1,'到着する','#1D9E75')}
@@ -9955,7 +10062,7 @@ function rRcpQ2(){
     ?members.map(m=>`<div style="font-size:14px;color:#111;padding:4px 0;border-bottom:1px solid #f3f4f6;">・${m}</div>`).join('')
     :`<div style="font-size:13px;color:#9ca3af;">${isSinglesActive()?'本名が未登録です':'メンバー未登録'}</div>`;
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付','rcpQ1')}
+    ${rcpHeader('当日受付','rcpQ1')}
     ${rcpProgress(2)}
     <div style="font-size:17px;font-weight:700;color:#111;line-height:1.5;margin-bottom:14px;">${isSinglesActive()?'❷ 以下の登録内容（モルックネーム・本名）に間違いはありませんか？':'❷ 以下のチームメンバーから、メンバー変更はありませんか？'}</div>
     <div class="card" style="padding:14px;margin-bottom:18px;">
@@ -9975,7 +10082,7 @@ function rRcpQ2Members_(st,t){
   /* 【1-8】請負大会・2人目以降は、❶〜❹の番号や進み具合を出さない */
   const solo=st.memOnly||rcpTypeOf(activeTour())==='contract';
   const back=solo?(rcpPwNeeded_(activeTour())?'rcpPw':'reception'):'rcpQ1';
-  const head=solo?rcpHeader('大会受付',back):(rcpHeader('大会受付','rcpQ1')+rcpProgress(2));
+  const head=solo?rcpHeader('当日受付',back):(rcpHeader('当日受付','rcpQ1')+rcpProgress(2));
   const errBox=st.submitError?`<div style="font-size:13px;color:#b91c1c;background:#FCEBEB;border-radius:8px;padding:10px 12px;margin-bottom:12px;">⚠️ ${esc(st.submitError)}</div>`:'';
   const ex=st.memExisting||[];
   if(ex.length&&!st.memEditing){
@@ -10015,7 +10122,7 @@ function rRcpQ2Members_(st,t){
 function rRcpQ3(){
   const st=_rcpState;
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付',isSinglesActive()?'reception':'rcpQ2')}
+    ${rcpHeader('当日受付',isSinglesActive()?'reception':'rcpQ2')}
     ${rcpProgress(3)}
     <div style="font-size:17px;font-weight:700;color:#111;line-height:1.5;margin-bottom:20px;">${isSinglesActive()?'❸ 本大会に参加したことがありますか？':'❸ 本大会に参加したことがあるメンバーが、チームに1人はいますか？'}</div>
     ${rcpChoice('q3','yes',st.q3,isSinglesActive()?'ある':'いる','#1D9E75')}
@@ -10028,7 +10135,7 @@ function rRcpQ3(){
 function rRcpQ4(){
   const st=_rcpState;
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付','rcpQ3')}
+    ${rcpHeader('当日受付','rcpQ3')}
     ${rcpProgress(4)}
     <div style="font-size:17px;font-weight:700;color:#111;line-height:1.5;margin-bottom:20px;">❹ 本部でのモルック棒の貸し出しを希望しますか？</div>
     ${rcpChoice('q4','want',st.q4,'希望する','#1D9E75')}
@@ -10040,7 +10147,7 @@ function rRcpQ4(){
 // 貸し出し注意事項（希望時のみ）
 function rRcpRental(){
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付','rcpQ4')}
+    ${rcpHeader('当日受付','rcpQ4')}
     <div style="font-size:17px;font-weight:700;color:#111;margin-bottom:16px;">以下の注意事項をお読みください</div>
     <div class="card" style="padding:16px;margin-bottom:20px;background:#FFF7ED;border-color:#fed7aa;">
       <div style="font-size:15px;color:#92400e;line-height:1.7;">
@@ -10057,7 +10164,7 @@ function rRcpFinal(){
   const st=_rcpState;
   const backPhase=st.q4==='want'?'rcpRental':'rcpQ4';
   return`<div style="padding:8px 0 4px;">
-    ${rcpHeader('大会受付',backPhase)}
+    ${rcpHeader('当日受付',backPhase)}
     <div style="font-size:17px;font-weight:700;color:#111;margin-bottom:16px;">最後にご確認ください</div>
     <div class="card" style="padding:16px;margin-bottom:18px;">
       <div style="font-size:15px;color:#111;line-height:1.7;">
@@ -12678,9 +12785,21 @@ function bind(){
     else S._privErr='パスワードが違います。';
     render();
   };
-  const bgrc=document.getElementById('btn-go-reception');if(bgrc)bgrc.onclick=async()=>{
-    // 【体感速度改善】先に受付画面へ遷移し、通信は裏で実行する
-    resetReception();S.phase='reception';render();
+  /* 【1-10 追記 2026-12-07】「当日受付」と「チーム選択（事前登録）」は同じ画面を使う。
+     preReg=true が事前登録。当日受付では、事前登録したチームがあれば確認から始める */
+  const rcpOpen_=async(preReg)=>{
+    resetReception();
+    const _lc=(typeof S._liveEventCode==='string'&&S._liveEventCode)?S._liveEventCode:'';
+    const _lt=_lc?((S._liveTourId?(AD.tournaments||[]).find(t=>t.id===S._liveTourId):null)||(AD.tournaments||[]).find(t=>t.eventCode===_lc)):null;
+    if(_lt)AD.activeTourId=_lt.id;   // 画面を開いた瞬間から、この大会のチーム一覧を出す
+    const _m=_lc?getValidMyTeam(_lc):null;
+    if(preReg){
+      _rcpState.preReg=true;
+      if(_m)_rcpState.selectedTeamId=_m.teamId;   // 「変更」のときは、いまのチームを選んだ状態で開く
+    }else if(_m&&_m.pre){
+      _rcpState.preTeamId=_m.teamId;_rcpState.selectedTeamId=_m.teamId;
+    }
+    S.phase='reception';render();
     const eventCode=await resolveActiveEventCode();
     if(!eventCode){
       if(S.phase==='reception'){
@@ -12692,9 +12811,12 @@ function bind(){
     await syncAllFromGitHub(eventCode);
     const tour=AD.tournaments&&AD.tournaments.find(t=>t.eventCode===eventCode);
     if(tour){AD.activeTourId=tour.id;saveAdmin(AD);}
-    // 同期で最新のチーム一覧に更新されるため、受付画面にいる間だけ再描画
     if(S.phase==='reception')render();
   };
+  document.querySelectorAll('#btn-go-prereg').forEach(b=>b.onclick=()=>rcpOpen_(true));
+  const brpo=document.getElementById('btn-rcp-pick-other');
+  if(brpo)brpo.onclick=()=>{_rcpState.pickOther=true;_rcpState.mode='select';_rcpState.loginError='';render();};
+  const bgrc=document.getElementById('btn-go-reception');if(bgrc)bgrc.onclick=()=>rcpOpen_(false);
   // ===== 大会受付フロー =====
   // ログイン画面：チームNo入力でチーム名をライブ表示
   const rcpTnoEl=document.getElementById('rcp-team-no');
@@ -12734,7 +12856,7 @@ function bind(){
     let team=null;
     if(_rcpState.mode==='select'){
       const sel=document.getElementById('rcp-team-select');
-      const id=sel?sel.value:'';
+      const id=sel?sel.value:(_rcpState.selectedTeamId||'');   // 【1-10 追記】「この○○で受付しますか？」の画面は一覧が無いので、事前登録のチームを使う
       _rcpState.selectedTeamId=id||null;
       if(!id){_rcpState.loginError=(isSinglesActive()?'選手':'チーム')+'を選択してください。';render();return;}
       team=teams.find(t=>String(t.id)===String(id));
@@ -12747,6 +12869,15 @@ function bind(){
       _rcpState.selectedTeamId=team.id;
     }
     _rcpState.loginError='';
+    /* 【1-10 追記 2026-12-07】事前登録：この端末に覚えるだけ（どこにも送らない）でホームへ */
+    if(_rcpState.preReg){
+      if(!team){_rcpState.loginError=(isSinglesActive()?'選手':'チーム')+'を選択してください。';render();return;}
+      saveMyTeam(tour.eventCode||'',team.id,true);
+      const _nm='No.'+team.id+' '+(team.name||'');
+      resetReception();S.phase='setup';render();
+      setTimeout(()=>alert(_nm+' で事前登録しました。\n大会当日は、会場でホーム画面の「当日受付」を押して受付をしてください。'),50);
+      return;
+    }
     // 【1-7】Supabase で「このチームが大会のチーム一覧にあるか」と「受付済みか」を同時に確かめる（GAS は使わない）
     _rcpState.checking=true;render();
     let already=null,fresh=null;
