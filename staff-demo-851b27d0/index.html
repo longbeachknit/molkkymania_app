@@ -3868,9 +3868,42 @@ function loadEventMeta_(){
       {cache:'no-store',headers:sbHeaders()})
     .then(r=>r.ok?r.json():[])
     /* 【1-8 追記5】同じ大会コードが2つの場所に残っているとき（場所を変えて配信し直した）は、新しいほうだけにする（過去大会に2つ並ばないように） */
-    .then(rows=>{const m={},best={};(rows||[]).forEach(r=>{if(!r||!r.event_key)return;const ec=String(r.event_key).split('_').slice(1).join('_')||r.event_key;const o=best[ec];if(o&&String(o.ua||'')>=String(r.ua||''))return;if(o)delete m[o.event_key];best[ec]=r;m[r.event_key]=r;});_evMeta_=m;_evMetaP_=null;return m;})
-    .catch(()=>{_evMetaP_=null;return {};});
+    .then(rows=>{const m={},best={};(rows||[]).forEach(r=>{if(!r||!r.event_key)return;const ec=String(r.event_key).split('_').slice(1).join('_')||r.event_key;const o=best[ec];if(o&&String(o.ua||'')>=String(r.ua||''))return;if(o)delete m[o.event_key];best[ec]=r;m[r.event_key]=r;});return m;})
+    .catch(()=>null);
+  /* 【1-10 追記 2026-12-14】開催されたかどうかの印（loadEventHeld_）も一緒に読み、両方そろってから _evMeta_ を入れる
+     （先に _evMeta_ だけ入ると、印が無いまま「日付だけ」の一覧が一瞬出てしまうため） */
+  const p=_evMetaP_;
+  _evMetaP_=Promise.all([p,loadEventHeld_()]).then(a=>{_evMetaP_=null;if(!a[0])return {};_evMeta_=a[0];return _evMeta_;});
   return _evMetaP_;
+}
+/* =========================================================================
+   【1-10 追記 2026-12-14】開催された大会の印（_evHeld_）
+   「過去大会の結果」に出すのは、開始時刻を過ぎていて、さらに次のどちらかがある大会だけ。
+     ① アプリから試合結果が1試合以上送られている（Supabase の events 表に大会コードがある。
+        結果を受け取った瞬間に submit_match が作る行）
+     ② 最終順位が送信されている（event_docs の standings に順位が1件以上ある）
+   中止になった大会は、日付を過ぎても①②どちらも無いので出ない。
+   ※スプレッドシートの「結果をアプリに反映」（sheet_results）は、開催前に送られることがあるので見ない。
+   ※場所を変えて配信し直した大会のため、大会コード（場所の番号を除いた部分）で突き合わせる。
+   ※読めなかったとき（通信失敗など）は _evHeld_=null のまま＝今までどおり日付だけで判断する。
+   ========================================================================= */
+let _evHeld_=null;
+function evCodePart_(k){return String(k||'').split('_').slice(1).join('_')||String(k||'');}
+function loadEventHeld_(){
+  if(_evHeld_)return Promise.resolve(_evHeld_);
+  const get=u=>fetch(SB_URL+'/rest/v1/'+u,{cache:'no-store',headers:sbHeaders()}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();});
+  return Promise.all([get('events?select=code'),get('event_docs?kind=eq.standings&select=event_key,r:payload->ranks')])
+    .then(([ev,st])=>{
+      const s=new Set();
+      (ev||[]).forEach(x=>{if(x&&x.code)s.add(evCodePart_(x.code));});
+      (st||[]).forEach(x=>{if(x&&x.event_key&&Array.isArray(x.r)&&x.r.length)s.add(evCodePart_(x.event_key));});
+      _evHeld_=s;return s;
+    })
+    .catch(e=>{console.warn('開催済みの印を読めませんでした（日付だけで判断します）',e);_evHeld_=null;return null;});
+}
+function isEventHeld_(k){
+  if(!_evHeld_)return true;   // 読めていないときは今までどおり（日付だけ）
+  return _evHeld_.has(evCodePart_(k));
 }
 /* 【2026-10-29】モルックネームの大会か（通算の成績に入れない大会） */
 function isNicknameEvent_(key){
@@ -3919,7 +3952,8 @@ function evOptionsHtml_(keys,selected){
 /* ===== 【2026-10-27】過去大会の結果 ===== */
 function pastEventKeys_(){
   const now=Date.now();
-  return sortEventsNewest_(Object.keys(_evMeta_||{})).filter(k=>{const t=evStartMs_(k);return t>0&&t<=now;});
+  /* 【1-10 追記 2026-12-14】開始時刻を過ぎた ＋ 開催された印がある（結果 or 最終順位）大会だけ。中止の大会は出さない */
+  return sortEventsNewest_(Object.keys(_evMeta_||{})).filter(k=>{const t=evStartMs_(k);return t>0&&t<=now&&isEventHeld_(k);});
 }
 /* 【2026-10-29】過去大会の枠の色＝その場所のテーマカラー（場所の管理で決める）。無ければ黄色 */
 function pastColor_(k){
