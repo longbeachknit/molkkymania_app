@@ -116,11 +116,11 @@ function curTL_(){return tlTurns_(S.turnLimit);}
 // ===== アプリのバージョン表記 =====
 // ファイル名（例: molkky_final_7_10.html）から自動でバージョン番号を取り出します。
 // 「7_10」や「7-10」→「7_10」と表示。読み取れないときは下の値を使います。
-const APP_VERSION_FALLBACK='1_10';
+const APP_VERSION_FALLBACK='1_11';
 // ===== 【2026-10-30】新しい版のお知らせ =====
 // APP_BUILD は publish_app.py が公開するときに「公開した時刻」へ置きかえる（手で書き換えない）。
 // 同じ時刻を app/version.json にも置くので、それが自分より新しければホームの一番上にボタンを出す。
-const APP_BUILD='1797234432';
+const APP_BUILD='1797303845';
 let _newBuild_=false,_buildChkAt_=0;
 function checkNewBuild_(){
   if(!/^\d+$/.test(APP_BUILD)||location.protocol==='file:')return;   // 手元で開いたときは確かめない
@@ -2070,7 +2070,7 @@ function pickLiveRow(list){
   return rows.find(r=>String(r.event_key)===sel)||null;
 }
 
-let _liveEvtTs=0,_liveEvtBusy=false;
+let _liveEvtTs=0,_liveEvtBusy=false,_liveRetryTimer=null;
 async function refreshLiveEvent(){
   if(_liveEvtBusy)return;
   _liveEvtBusy=true;
@@ -2117,7 +2117,10 @@ function maybeRefreshLiveEvent(){
   const waited=Date.now()-_liveEvtTs;
   if(S._liveEventCode===undefined){
     // ①はじめて開いた。※通信に失敗した直後は少し待つ（失敗しつづける状況で連打しないため）
-    if(_liveEvtTs===0||waited>LIVE_RETRY_WAIT)refreshLiveEvent();
+    // 【1-11】他の画面から戻ってきたときは待たずに取りに行く。
+    //   待つときも、待ち終わったらもう一度ホームを描き直して取りに行く（「読み込み中…」のまま止まらないように）
+    if(_liveEvtTs===0||waited>LIVE_RETRY_WAIT||backToHome)refreshLiveEvent();
+    else if(!_liveRetryTimer)_liveRetryTimer=setTimeout(()=>{_liveRetryTimer=null;if(S.phase==='setup'&&S._liveEventCode===undefined)render();},LIVE_RETRY_WAIT-waited+200);
     return;
   }
   if(backToHome&&waited>3000){refreshLiveEvent();return;}         // ②戻ってきた
@@ -2777,7 +2780,11 @@ function showSubmitConfirm(teamRows,personalRows,onClose,verified){
 
 function doReset(){
   clearMatchState();
-  S={phase:'setup',fmt:S.fmt,turnLimit:S.turnLimit,playerMin:S.playerMin,playerMax:S.playerMax,teams:S.teams.map(t=>({...t,members:[...t.members]})),sets:[],cur:0,fid:0,showHist:false,pFirst:null,pIdx:null,pOrders:[[],[]],pExclude:[[],[]],iP:'',iM:'single',iA:'',useAimed:S.useAimed!==undefined?S.useAimed:false,rule37Pending:false,prev:null,ssIdx:0,endPending:false,tieExtend:false,tlTieExtend:false,earlyEnd:false,molkoutWinner:null,editSetIdx:null,editTi:null,editThIdx:null,afterEdit:null,_ucFrom:null,_ssSaveDest:null,throwStartTime:null,lastThrowSec:null,_matchId:'',_teamNos:['',''],_orderFromBack:false,_cameFromGame:false,_savedMatchIdData:null,_bgSendNote:'',_submitError:'',_submitErrorHint:''};render();
+  /* 【1-11】ホームの表示に使う値（開催中の大会・交流戦・受付・大会情報の画面）は、作り直しても引き継ぐ。
+       以前は S をまるごと作り直していたので「いま開催中の大会」の記憶まで消え、
+       結果送信 →「最初から」でホームに戻ると、大会のカードが「読み込み中…」のまま止まることがあった。 */
+  const _keep={};Object.keys(S).forEach(k=>{if(/^_(live|exh|rcp|ti)/.test(k))_keep[k]=S[k];});
+  S={phase:'setup',fmt:S.fmt,turnLimit:S.turnLimit,playerMin:S.playerMin,playerMax:S.playerMax,teams:S.teams.map(t=>({...t,members:[...t.members]})),sets:[],cur:0,fid:0,showHist:false,pFirst:null,pIdx:null,pOrders:[[],[]],pExclude:[[],[]],iP:'',iM:'single',iA:'',useAimed:S.useAimed!==undefined?S.useAimed:false,rule37Pending:false,prev:null,ssIdx:0,endPending:false,tieExtend:false,tlTieExtend:false,earlyEnd:false,molkoutWinner:null,editSetIdx:null,editTi:null,editThIdx:null,afterEdit:null,_ucFrom:null,_ssSaveDest:null,throwStartTime:null,lastThrowSec:null,_matchId:'',_teamNos:['',''],_orderFromBack:false,_cameFromGame:false,_savedMatchIdData:null,_bgSendNote:'',_submitError:'',_submitErrorHint:''};Object.assign(S,_keep);render();
 }
 function goNext(ni){
   S.tlTieExtend=false;
